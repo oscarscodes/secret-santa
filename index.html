@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa – dragning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, quiet, a little festive; a tool first.
+   IDEA: a gift tag — the reveal is a tag you turn over.
+   PICTURE: the working setup form; the reveal page is one big gift tag.
+   COLOUR and TYPE: pine green field, cranberry accent, white; Fraunces titles, system body.
+   LAYOUT: setup left, draw + links right; stacks on phones. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0d1712);--ink:light-dark(#14201a,#eaf1ec);--muted:light-dark(#56645c,#9fb0a6);
+  --card:light-dark(#ffffff,#15231b);--line:light-dark(#d9e2dc,#2a3b31);--soft:light-dark(#eef4f0,#1b2c22);
+  --pine:#14532d;--pine2:#0f3f22;--berry:light-dark(#b3122e,#ff5c76);--ok:light-dark(#166534,#6ee79a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,.match{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px);margin:0 0 8px}
+h2{font-size:22px;margin:28px 0 10px}
+h2:first-of-type{margin-top:8px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--pine);color:#fff}
+.top p{margin:0;max-width:62ch;color:#d6eadb}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,28px)}
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 0}
+input,textarea,select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
+  border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical;line-height:1.45}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.three{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.row select{flex:1 1 140px;width:auto;margin:0}
+.grp label{margin:0;flex:none}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--pine);background:var(--pine);color:#fff;cursor:pointer}
+button:hover{background:var(--pine2)}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button.ghost:hover{background:var(--soft)}
+button.danger{color:var(--berry);border-color:currentColor}
+button.big{width:100%;font-size:18px;padding:14px;background:var(--berry);border-color:var(--berry)}
+button.big:hover{filter:brightness(.92)}
+button.arm{background:var(--berry);border-color:var(--berry);color:#fff}
+.check{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;margin-top:18px}
+.check input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--pine)}
+.count{font-family:system-ui,sans-serif;font-size:15px;color:var(--muted);font-weight:400}
+.chips{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.chips li{display:flex;align-items:center;gap:4px;background:var(--soft);border-radius:999px;padding:2px 4px 2px 14px;font-size:15px}
+.chips li.stale{opacity:.6;text-decoration:line-through}
+.chips button{min-height:36px;min-width:36px;padding:0;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1}
+.empty{color:var(--muted);font-size:15px;margin:4px 0}
+.msg{border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:15px}
+.msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.msg.bad{background:color-mix(in srgb,var(--berry) 14%,transparent)}
+.msg.warn{background:var(--soft)}
+.links{list-style:none;padding:0;margin:16px 0 0;border-top:1px solid var(--line)}
+.links li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.links .who{flex:1 1 120px;font-weight:600}
+.links button{min-height:40px;padding:6px 12px;font-size:14px}
+.hint{font-size:14px;color:var(--muted);margin:10px 0 0}
+.draws{list-style:none;padding:0;margin:8px 0 0}
+.draws li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.draws li span{flex:1 1 160px}
+.draws li.on span{font-weight:600}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.del{margin-top:28px}
+/* reveal */
+.reveal{min-height:100vh;background:var(--pine);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 16px;gap:20px}
+.tag{position:relative;width:min(440px,100%);background:#fffdf8;color:#14201a;border-radius:18px 18px 18px 18px;padding:56px 28px 32px;text-align:center;
+  box-shadow:0 2px 0 #0b2e18,0 24px 48px rgba(0,0,0,.35);transform:rotate(-1.5deg)}
+.tag::before{content:"";position:absolute;top:18px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--pine);box-shadow:inset 0 2px 3px rgba(0,0,0,.4)}
+.tag::after{content:"";position:absolute;top:-60px;left:50%;width:3px;height:80px;background:#c8102e;transform:translateX(-50%) rotate(8deg);z-index:-1}
+.tag h1{color:#14201a;font-size:clamp(28px,7vw,40px)}
+.tag .small{font-size:14px;color:#56645c;margin:0 0 6px}
+.tag p{margin:8px 0}
+.match{font-size:clamp(40px,11vw,64px);color:#b3122e;margin:4px 0 16px;word-break:break-word}
+.tag dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;text-align:left;margin:0 auto 18px;max-width:320px;font-size:15px}
+.tag dt{color:#56645c}.tag dd{margin:0}
+.tag button.big{background:#b3122e;border-color:#b3122e}
+.tag button.ghost{color:#14201a;border-color:#d9e2dc;margin-top:8px}
+.foot{color:#d6eadb;font-size:14px;text-align:center;max-width:40ch;margin:0}
+.foot a{color:#fff}
+@media(prefers-reduced-motion:no-preference){#shown:not([hidden]){animation:pop .45s ease-out}@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+/*LOGIC*/
+const B32='abcdefghijklmnopqrstuvwxyz234567';
+function rand(n){return crypto.getRandomValues(new Uint8Array(n))}
+function randInt(k){const a=new Uint32Array(1),lim=Math.floor(4294967296/k)*k;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%k}
+function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=randInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function b32enc(bytes){let bits=0,val=0,out='';for(const b of bytes){val=(val<<8)|b;bits+=8;while(bits>=5){out+=B32[(val>>>(bits-5))&31];bits-=5}val&=(1<<bits)-1}if(bits>0)out+=B32[(val<<(5-bits))&31];return out}
+function b32dec(s){let bits=0,val=0;const out=[];for(const ch of s){const i=B32.indexOf(ch);if(i<0)throw new Error('bad code');val=(val<<5)|i;bits+=5;if(bits>=8){out.push((val>>>(bits-8))&255);bits-=8}val&=(1<<bits)-1}return new Uint8Array(out)}
+function keystream(salt,n){let h=2166136261;for(const c of 'secret-santa-v1')h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;for(const b of salt)h=Math.imul(h^b,16777619)>>>0;let x=h||1;const o=new Uint8Array(n);for(let i=0;i<n;i++){x=(x^(x<<13))>>>0;x=(x^(x>>>17))>>>0;x=(x^(x<<5))>>>0;o[i]=x&255}return o}
+function scramble(obj){const data=new TextEncoder().encode(JSON.stringify(obj)),salt=rand(4),ks=keystream(salt,data.length),out=new Uint8Array(4+data.length);out.set(salt);for(let i=0;i<data.length;i++)out[4+i]=data[i]^ks[i];return b32enc(out)}
+function unscramble(s){const b=b32dec(s);if(b.length<5)throw new Error('short');const salt=b.slice(0,4),d=b.slice(4),ks=keystream(salt,d.length);for(let i=0;i<d.length;i++)d[i]^=ks[i];return JSON.parse(new TextDecoder().decode(d))}
+const K=(a,b)=>a+'\u0000'+b;
+// Returns {pairs:[[giver,recipient],...], relaxed} or null when the rules make a draw impossible.
+function drawNames(people,excl,avoid){
+  if(people.length<3)return null;
+  const ban=new Set();for(const[a,b]of excl){ban.add(K(a,b));ban.add(K(b,a))}
+  const soft=new Set((avoid||[]).map(([g,r])=>K(g,r)));
+  const ok=(g,r,useSoft)=>g!==r&&!ban.has(K(g,r))&&!(useSoft&&soft.has(K(g,r)));
+  const attempt=useSoft=>{
+    // 1) random permutations with rejection: every valid draw equally likely
+    for(let t=0;t<4000;t++){const p=shuffle(people);if(people.every((g,i)=>ok(g,p[i],useSoft)))return people.map((g,i)=>[g,p[i]])}
+    // 2) exhaustive randomised search: finds a draw if one exists, or proves none does
+    const givers=shuffle(people),used=new Set(),res=[];let steps=0;
+    const go=i=>{if(i===givers.length)return true;if(++steps>500000)return false;const g=givers[i];
+      for(const r of shuffle(people)){if(used.has(r)||!ok(g,r,useSoft))continue;used.add(r);res.push([g,r]);if(go(i+1))return true;used.delete(r);res.pop()}return false};
+    return go(0)?res:null};
+  let r=attempt(true);if(r)return{pairs:r,relaxed:false};
+  if(soft.size){r=attempt(false);if(r)return{pairs:r,relaxed:true}}
+  return null}
+/*END LOGIC*/
+
+const app=document.getElementById('app');
+const KEY='secretSanta.v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>b32enc(rand(6));
+const YEAR=new Date().getFullYear();
+function blank(name){return{name,title:'',people:[],excl:[],budget:'',date:'',place:'',note:'',avoid:true,base:'',draws:[]}}
+function fresh(){const id=uid(),g=blank('Familjen (exempel)');
+  Object.assign(g,{title:'Familjens jul '+YEAR,people:['Anna','Björn','Clara','David','Emma','Fredrik','Greta','Henrik','Ida','Johan'],excl:[['Anna','Björn'],['Clara','David']],budget:'250 kr'});
+  return{current:id,groups:{[id]:g}}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.groups&&Object.keys(s.groups).length){if(!s.groups[s.current])s.current=Object.keys(s.groups)[0];return s}}catch(e){}return fresh()}
+let S=load(),storageOk=true;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOk=true}catch(e){storageOk=false}}
+const ui={confirm:null,view:null,msg:null};
+const G=()=>S.groups[S.current];
+const names=g=>g.people.map(s=>s.trim()).filter(Boolean);
+const base=g=>(g.base||'').trim().split('#')[0]||location.href.split('#')[0];
+const linkFor=(g,l)=>base(g)+'#ss'+l.code;
+function fmtDate(d){if(!d)return'';const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function validate(list){
+  if(list.length<3)return'Lägg till minst 3 personer.';
+  const seen=new Set();for(const n of list){const k=n.toLowerCase();if(seen.has(k))return'"'+n+'" finns med två gånger. Lägg till en initial så att de går att skilja åt.';seen.add(k)}
+  return null}
+function arm(key,label,cls){return ui.confirm===key?`<button data-a="${key}" class="arm">Klicka igen för att bekräfta</button>`:`<button data-a="${key}" class="${cls||'ghost'}">${label}</button>`}
+
+function renderSetup(){
+  const g=G(),list=names(g),set=new Set(list);
+  const sorted=g.draws.map((d,i)=>({d,i})).sort((a,b)=>b.d.year-a.d.year||b.d.at-a.d.at);
+  const vi=ui.view!=null&&g.draws[ui.view]?ui.view:(sorted[0]?sorted[0].i:null);
+  const dr=vi!=null?g.draws[vi]:null;
+  const opts=Object.entries(S.groups).map(([id,x])=>`<option value="${esc(id)}"${id===S.current?' selected':''}>${esc(x.name||'Namnlös grupp')}</option>`).join('');
+  const nameOpts=list.map(n=>`<option>${esc(n)}</option>`).join('');
+  const chips=g.excl.length?`<ul class="chips">${g.excl.map(([a,b],i)=>`<li class="${set.has(a)&&set.has(b)?'':'stale'}" title="${set.has(a)&&set.has(b)?'':'Finns inte i namnlistan och ignoreras'}">${esc(a)} ↔ ${esc(b)}<button data-a="rmex" data-i="${i}" aria-label="Ta bort ${esc(a)} och ${esc(b)}">×</button></li>`).join('')}</ul>`:'<p class="empty">Inga par ännu. Alla kan dra alla.</p>';
+  const local=location.protocol==='file:'&&!(g.base||'').trim();
+  const thisYear=g.draws.some(d=>d.year===YEAR);
+  app.innerHTML=`
+<header class="band top"><div class="wrap"><h1>Secret Santa-dragning</h1>
+<p>Fyll i din grupp och tryck på Dra. Mejla sedan varje person deras egen privata länk. Sidan visar aldrig vem som har dragit vem, inte ens för dig.</p></div></header>
+<main class="band"><div class="wrap grid">
+<section class="card" aria-label="Gruppinställningar">
+  <div class="row grp"><label for="grp">Grupp</label><select id="grp">${opts}</select><button data-a="newgroup" class="ghost">Ny grupp</button></div>
+  <label>Gruppnamn<input id="f-name" data-f="name"></label>
+  <h2>Tillställningen</h2>
+  <label>Rubrik som alla ser<input id="f-title" data-f="title" placeholder="t.ex. Familjens jul ${YEAR}"></label>
+  <div class="three">
+    <label>Budget<input id="f-budget" data-f="budget" placeholder="t.ex. 250 kr"></label>
+    <label>Datum för utdelning<input id="f-date" data-f="date" type="date"></label>
+    <label>Plats<input id="f-place" data-f="place" placeholder="t.ex. hos mormor"></label>
+  </div>
+  <label>Extra meddelande (valfritt)<textarea id="f-note" data-f="note" rows="2" placeholder="t.ex. Hemgjorda klappar är välkomna"></textarea></label>
+  <h2>Deltagare <span class="count">${list.length} ${list.length===1?'person':'personer'}</span></h2>
+  <label>Ett namn per rad<textarea id="f-people" rows="9"></textarea></label>
+  <h2>Får aldrig dra varandra</h2>
+  ${chips}
+  ${list.length>=2?`<div class="row"><select id="ex-a" aria-label="Första personen">${nameOpts}</select><span aria-hidden="true">↔</span><select id="ex-b" aria-label="Andra personen">${nameOpts}</select><button data-a="addex">Lägg till par</button></div>`:''}
+  <p class="hint">Gäller åt båda hållen: ingen av dem kan dra den andra.</p>
+  <label class="check"><input type="checkbox" id="f-avoid"${g.avoid?' checked':''}> Ingen får samma person som vid förra årets dragning</label>
+  <details${local?'':''}><summary>Länkadress</summary>
+    <p class="hint">Länkarna pekar dit där den här sidan finns. När sidan ligger på nätet (som Claude-artefakt eller på GitHub Pages) klistrar du in dess adress här, så fungerar länkarna för alla.</p>
+    <input id="f-base" data-f="base" placeholder="${esc(location.href.split('#')[0])}" aria-label="Sidans adress för länkarna">
+  </details>
+  <div class="del">${arm('delgroup','Ta bort gruppen','ghost danger')}</div>
+</section>
+<section class="card" aria-label="Dragning och länkar">
+  <h2>Dragning</h2>
+  ${ui.msg?`<p class="msg ${ui.msg.kind}" role="status">${esc(ui.msg.text)}</p>`:''}
+  ${local?`<p class="msg warn">Du kör sidan som en fil på din dator, så länkarna fungerar bara här. Det går bra för att testa. Lägg ut sidan på nätet innan du skickar riktiga länkar.</p>`:''}
+  ${!storageOk?`<p class="msg bad">Den här webbläsaren låter inte sidan spara. Allt försvinner när du stänger den, så använd säkerhetskopian nedan.</p>`:''}
+  ${ui.confirm==='draw'?`<button data-a="draw" class="big">Ny dragning ersätter länkarna för ${YEAR}. Klicka igen för att bekräfta</button>`:`<button data-a="draw" class="big">${thisYear?'Dra om':'Dra namn'} för ${YEAR}</button>`}
+  ${dr?`
+  <h2>Länkar ${dr.year}</h2>
+  <p class="hint">Dragen ${new Date(dr.at).toLocaleString('sv-SE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}. Varje länk visar bara vem just den personen ska köpa till. Skicka den bara till hen.</p>
+  <ul class="links">${dr.links.map((l,i)=>`<li><span class="who">${esc(l.giver)}</span><button data-a="copylink" data-i="${i}" class="ghost">Kopiera länk</button><button data-a="copymail" data-i="${i}">Kopiera mejl</button></li>`).join('')}</ul>
+  <p class="hint">Rubrik, budget, datum och plats sparas i varje länk. Om du ändrar dem, uppdatera länkarna. Dragningen blir densamma.</p>
+  <div class="row"><button data-a="refresh" class="ghost">Uppdatera uppgifterna i länkarna</button></div>`:'<p class="hint">Ingen dragning ännu för den här gruppen.</p>'}
+  ${g.draws.length?`<h2>Sparade dragningar</h2><ul class="draws">${sorted.map(({d,i})=>`<li class="${i===vi?'on':''}"><span>${d.year} · ${d.links.length} personer</span>${i===vi?'':`<button data-a="view" data-i="${i}" class="ghost">Visa länkar</button>`}${arm('deldraw-'+i,'Ta bort','ghost danger')}</li>`).join('')}</ul>`:''}
+  <details><summary>Säkerhetskopiera eller flytta till en annan dator</summary>
+    <p class="hint">Kopierar alla grupper, dragningar och länkar som text. Klistra in den på en annan dator för att fortsätta där. Vem som dragit vem förblir dolt.</p>
+    <div class="row"><button data-a="backup" class="ghost">Kopiera säkerhetskopia</button></div>
+    <label>Klistra in en säkerhetskopia för att återställa<textarea id="restore" rows="3"></textarea></label>
+    <div class="row">${arm('restore','Återställ (ersätter allt här)','ghost')}</div>
+  </details>
+</section>
+</div></main>`;
+  for(const el of app.querySelectorAll('[data-f]'))el.value=g[el.dataset.f]||'';
+  app.querySelector('#f-people').value=g.people.join('\n');
+  const b=app.querySelector('#ex-b');if(b&&b.options.length>1)b.selectedIndex=1;
+}
+
+function renderReveal(){
+  let d=null;try{d=unscramble(location.hash.slice(3))}catch(e){}
+  document.title='Din Secret Santa';
+  if(!d||!d.g||!d.r){app.innerHTML=`<main class="reveal"><div class="tag"><h1>Länken fungerar inte</h1><p>En del av den kan ha fallit bort. Be arrangören skicka den igen.</p></div></main>`;return}
+  const rows=[['Budget',d.b],['Datum',fmtDate(d.d)],['Plats',d.p],['Meddelande',d.n]].filter(r=>r[1]);
+  app.innerHTML=`<main class="reveal"><div class="tag">
+  <p class="small">${esc(d.t||'Secret Santa')}</p>
+  <h1>Hej ${esc(d.g)}!</h1>
+  <div id="hidden"><p>Den här länken är bara till ${esc(d.g)}. Om det inte är du, stäng den.</p><button data-a="reveal" class="big">Visa vem jag ska köpa till</button></div>
+  <div id="shown" hidden><p>Du är Secret Santa åt</p><p class="match">${esc(d.r)}</p>
+  ${rows.length?`<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}
+  <button data-a="hide" class="ghost">Dölj igen</button></div>
+  </div><p class="foot">Håll det hemligt, och vidarebefordra inte länken.</p></main>`;
+}
+
+function render(){location.hash.startsWith('#ss')?renderReveal():renderSetup()}
+function msg(text,kind){ui.msg={text,kind}}
+async function copy(text,btn){
+  let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){}
+  if(!ok){const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(e){}t.remove()}
+  if(btn){const o=btn.textContent;btn.textContent=ok?'Kopierat ✓':'Kunde inte kopiera';setTimeout(()=>{btn.textContent=o},1600)}}
+function emailText(g,l){
+  const t=g.title||'Secret Santa',lines=[`Ämne: Din Secret Santa – ${t}`,'',`Hej ${l.giver}!`,'',`Dragningen för ${t} är klar! Öppna din privata länk för att se vem du ska köpa julklapp till:`,linkFor(g,l),''];
+  if(g.budget)lines.push('Budget: '+g.budget);if(g.date)lines.push('Datum: '+fmtDate(g.date));if(g.place)lines.push('Plats: '+g.place);
+  if(g.budget||g.date||g.place)lines.push('');lines.push('Håll länken för dig själv och öppna inte någon annans.');return lines.join('\n')}
+const details=g=>({t:g.title,b:g.budget,d:g.date,p:g.place,n:g.note});
+
+function doDraw(){
+  const g=G(),list=names(g),err=validate(list);
+  if(err){msg(err,'bad');ui.confirm=null;return}
+  const idx=g.draws.findIndex(d=>d.year===YEAR);
+  if(idx>=0&&ui.confirm!=='draw'){ui.confirm='draw';return}
+  ui.confirm=null;
+  const ex=g.excl.filter(([a,b])=>list.includes(a)&&list.includes(b));
+  let avoid=[];if(g.avoid){const prev=g.draws.filter(d=>d.year<YEAR).sort((a,b)=>b.year-a.year)[0];if(prev)try{avoid=unscramble(prev.pairs)}catch(e){}}
+  const res=drawNames(list,ex,avoid);
+  if(!res){msg('Ingen dragning är möjlig med de här reglerna. Någon är spärrad mot för många. Ta bort ett eller två par och försök igen.','bad');return}
+  const det=details(g),order=new Map(list.map((n,i)=>[n,i]));
+  const links=res.pairs.slice().sort((a,b)=>order.get(a[0])-order.get(b[0])).map(([gv,r])=>({giver:gv,code:scramble({g:gv,r,...det})}));
+  const rec={year:YEAR,at:Date.now(),pairs:scramble(res.pairs),links};
+  if(idx>=0)g.draws[idx]=rec;else g.draws.push(rec);
+  ui.view=g.draws.indexOf(rec);
+  msg(res.relaxed?'Klart, men några av förra årets par fick upprepas. Med de här reglerna gick det inte på annat sätt.':'Klart! Skicka nu varje person deras egen länk.','ok');
+  save()}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,i=+b.dataset.i,g=G();
+  if(a==='reveal'){app.querySelector('#hidden').hidden=true;app.querySelector('#shown').hidden=false;return}
+  if(a==='hide'){app.querySelector('#hidden').hidden=false;app.querySelector('#shown').hidden=true;return}
+  const dr=g.draws[ui.view!=null&&g.draws[ui.view]?ui.view:g.draws.reduce((m,d,j)=>m<0||d.year>g.draws[m].year||(d.year===g.draws[m].year&&d.at>g.draws[m].at)?j:m,-1)];
+  if(a==='copylink'){copy(linkFor(g,dr.links[i]),b);return}
+  if(a==='copymail'){copy(emailText(g,dr.links[i]),b);return}
+  if(a==='backup'){copy(JSON.stringify(S),b);return}
+  const confirmable=a==='delgroup'||a==='restore'||a.startsWith('deldraw-');
+  if(confirmable&&ui.confirm!==a){ui.confirm=a;render();return}
+  if(a!=='draw')ui.confirm=null;
+  ui.msg=null;
+  if(a==='draw')doDraw();
+  else if(a==='newgroup'){const id=uid();S.groups[id]=blank('Ny grupp');S.current=id;ui.view=null;save()}
+  else if(a==='delgroup'){delete S.groups[S.current];const ids=Object.keys(S.groups);if(!ids.length){const id=uid();S.groups[id]=blank('Ny grupp');S.current=id}else S.current=ids[0];ui.view=null;save()}
+  else if(a==='addex'){const x=app.querySelector('#ex-a').value,y=app.querySelector('#ex-b').value;
+    if(x===y)msg('Välj två olika personer.','bad');
+    else if(g.excl.some(([p,q])=>(p===x&&q===y)||(p===y&&q===x)))msg('Det paret finns redan i listan.','bad');
+    else{g.excl.push([x,y]);save()}}
+  else if(a==='rmex'){g.excl.splice(i,1);save()}
+  else if(a==='view'){ui.view=i}
+  else if(a.startsWith('deldraw-')){const j=+a.slice(8);g.draws.splice(j,1);ui.view=null;save()}
+  else if(a==='refresh'&&dr){try{const pairs=unscramble(dr.pairs),det=details(g),m=new Map(pairs);dr.links=dr.links.map(l=>({giver:l.giver,code:scramble({g:l.giver,r:m.get(l.giver),...det})}));save();msg('Länkarna har uppdaterats med de nya uppgifterna. Skicka dem igen, eftersom de gamla länkarna fortfarande visar de gamla uppgifterna.','ok')}catch(err){msg('Kunde inte uppdatera länkarna.','bad')}}
+  else if(a==='restore'){try{const s=JSON.parse(app.querySelector('#restore').value);if(!s||!s.groups||!Object.keys(s.groups).length)throw 0;if(!s.groups[s.current])s.current=Object.keys(s.groups)[0];S=s;ui.view=null;save();msg('Säkerhetskopian är återställd.','ok')}catch(err){msg('Det där ser inte ut som en säkerhetskopia från den här sidan.','bad')}}
+  render()});
+
+app.addEventListener('input',e=>{
+  const t=e.target,g=G();if(!g)return;
+  if(t.dataset.f){g[t.dataset.f]=t.value;if(t.dataset.f==='name'){const o=app.querySelector(`#grp option[value="${CSS.escape(S.current)}"]`);if(o)o.textContent=t.value||'Namnlös grupp'}save()}
+  else if(t.id==='f-people'){g.people=t.value.split('\n');save()}});
+app.addEventListener('change',e=>{
+  const t=e.target,g=G();
+  if(t.id==='grp'){S.current=t.value;ui.view=null;ui.msg=null;ui.confirm=null;save();render()}
+  else if(t.id==='f-people'){g.people=names(g);save();render()}
+  else if(t.id==='f-avoid'){g.avoid=t.checked;save()}
+  else if(t.id==='f-date'){g.date=t.value;save()}});
+addEventListener('hashchange',render);
+save();render();
+}
+</script>
+</body>
+</html>
