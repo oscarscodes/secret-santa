@@ -132,9 +132,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>b32enc(rand(6));
 const YEAR=new Date().getFullYear();
 function blank(name){return{name,title:'',people:[],excl:[],budget:'',date:'',place:'',note:'',avoid:true,base:'',draws:[]}}
-function fresh(){const id=uid(),g=blank('Familjen (exempel)');
-  Object.assign(g,{title:'Familjens jul '+YEAR,people:['Anna','Björn','Clara','David','Emma','Fredrik','Greta','Henrik','Ida','Johan'],excl:[['Anna','Björn'],['Clara','David']],budget:'250 kr'});
-  return{current:id,groups:{[id]:g}}}
+function fresh(){const id=uid();return{current:id,groups:{[id]:blank('Ny grupp')}}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.groups&&Object.keys(s.groups).length){if(!s.groups[s.current])s.current=Object.keys(s.groups)[0];return s}}catch(e){}return fresh()}
 let S=load(),storageOk=true;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOk=true}catch(e){storageOk=false}}
